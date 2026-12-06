@@ -243,3 +243,47 @@ ORDER BY tarih;
 SELECT
     COUNT(*) AS snapshot_sayisi
 FROM iceberg_snapshots('lake.silver.trafik');
+
+
+
+-- İLERİ GÖREV 1:
+-- 2 Şubat ilk çekiminde birden fazla kez gelen ölçümler
+
+SELECT
+    DATE_TIME,
+    GEOHASH,
+    _cekim_zamani,
+    COUNT(*) AS tekrar_sayisi
+FROM trafik_api
+WHERE _cekim_zamani = TIMESTAMP '2024-02-02 01:10:00'
+GROUP BY
+    DATE_TIME,
+    GEOHASH,
+    _cekim_zamani
+HAVING COUNT(*) > 1
+ORDER BY DATE_TIME, GEOHASH;
+
+
+
+-- İLERİ GÖREV 2:
+-- Mükerrer ölçümlerin hangi JSON dosyalarında bulunduğu
+
+-- İLERİ GÖREV 2:
+-- Mükerrer ölçümlerin hangi JSON dosyalarında bulunduğu
+
+SELECT
+    DATE_TIME,
+    GEOHASH,
+    STRING_AGG(DISTINCT _kaynak_dosya, ', ') AS json_dosyalari,
+    COUNT(*) AS tekrar_sayisi
+FROM trafik_api
+GROUP BY
+    DATE_TIME,
+    GEOHASH
+HAVING COUNT(*) > 1
+ORDER BY
+    DATE_TIME,
+    GEOHASH;
+
+
+    
